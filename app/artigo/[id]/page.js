@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Anuncio, { Patrocinio } from '../../Anuncio';
+import ChamadaVortex from '../../ChamadaVortex';
 import Materia from '../../Materia';
 import { SITE_URL, buscarArtigo, dataLonga, foto, listarArtigos, minutosDeLeitura } from '@/lib/artigos';
 import { extrairSecoes, renderMarkdown } from '@/lib/markdown';
@@ -146,6 +147,8 @@ export default async function ArtigoPage({ params }) {
           </div>
         </div>
       </article>
+
+      <ChamadaVortex origem="materia" />
 
       {outras.length > 0 && (
         <section className="largura bloco">

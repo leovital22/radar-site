@@ -40,6 +40,8 @@ h1,h2,h3{font-family:var(--titulo);font-stretch:80%;font-weight:750;line-height:
 .menu a{padding:10px 12px;border-radius:var(--raio);white-space:nowrap;}
 .menu a:hover{background:var(--nevoa);}
 .menu a:active{background:var(--linha);}
+.menu .menu-vortex{background:var(--verde);font-weight:650;margin-left:8px;}
+.menu .menu-vortex:hover{background:var(--verde-claro);}
 
 /* Faixa */
 .faixa{display:flex;background:var(--tinta);color:var(--papel);font-size:14px;overflow:clip;}
@@ -189,6 +191,14 @@ a.editoria:hover{text-decoration:underline;text-underline-offset:3px;}
 .anuncie h2+.formatos{margin-top:22px;}
 @media (max-width:760px){.formatos li{grid-template-columns:minmax(0,1fr);}}
 
+/* Chamada para a página de vendas da Vortex */
+.chamada{background:var(--verde);padding-block:clamp(40px,5vw,64px);}
+.chamada-grade{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px var(--vao);align-items:center;}
+.chamada h2{font-size:clamp(32px,4.2vw,56px);font-weight:800;line-height:1;}
+.chamada h2+p{margin-top:16px;font-size:18px;max-width:38em;}
+.chamada-acao p{margin-top:10px;font-size:15px;}
+@media (max-width:760px){.chamada-grade{grid-template-columns:minmax(0,1fr);}}
+
 /* Rodapé */
 .rodape{background:var(--tinta);color:var(--papel);padding-block:56px 32px;}
 .rodape .marca{color:var(--verde);}
@@ -199,6 +209,9 @@ a.editoria:hover{text-decoration:underline;text-underline-offset:3px;}
 .rodape-links a:hover{color:var(--verde);}
 .rodape .rodape-fim{margin-top:44px;font-size:14px;}
 
+@media (min-width:901px) and (max-width:1150px){
+  .abertura-grade{column-gap:88px;}
+}
 @media (max-width:900px){
   .abertura-grade{grid-template-columns:minmax(0,1fr);gap:0;min-height:0;}
   .abertura-texto{padding-block:32px 28px;}
@@ -216,6 +229,7 @@ a.editoria:hover{text-decoration:underline;text-underline-offset:3px;}
   .menu{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--borda) * -1);padding-inline:calc(var(--borda) - 12px);}
   .menu::-webkit-scrollbar{display:none;}
   .menu a{padding-block:12px;}
+  .menu .menu-vortex{position:absolute;top:8px;right:var(--borda);margin-left:0;padding-block:10px;}
   .por-dentro{grid-template-columns:minmax(0,1fr);}
   .por-dentro a{padding-bottom:26px;}
   .materia{grid-template-columns:minmax(0,1fr) 34%;gap:16px;}

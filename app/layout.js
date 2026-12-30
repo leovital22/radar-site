@@ -3,7 +3,7 @@ import { Archivo, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
 import Marca from './Marca';
 import Ticker from './Ticker';
-import { CATEGORIAS, SITE_URL } from '@/lib/artigos';
+import { CATEGORIAS, SITE_URL, linkVortex } from '@/lib/artigos';
 
 export const revalidate = 60;
 
@@ -34,6 +34,7 @@ export default function RootLayout({ children }) {
                 <Link key={c} href={linkCategoria(c)}>{c}</Link>
               ))}
               <Link href="/artigos">Todas as matérias</Link>
+              <a className="menu-vortex" href={linkVortex('menu')} target="_blank" rel="noopener">Conheça a Vortex</a>
             </nav>
           </div>
         </header>
@@ -63,6 +64,7 @@ export default function RootLayout({ children }) {
                   <li><Link href="/anuncie">Anuncie no Radar</Link></li>
                 </ul>
                 <ul>
+                  <li><a href={linkVortex('rodape')} target="_blank" rel="noopener">Conheça a Vortex</a></li>
                   <li><a href="https://instagram.com/vortexads.co" target="_blank" rel="noopener noreferrer">Instagram</a></li>
                   <li><a href="mailto:Vortexads.info@gmail.com">E-mail</a></li>
                 </ul>

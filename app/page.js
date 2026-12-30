@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Anuncio from './Anuncio';
+import ChamadaVortex from './ChamadaVortex';
 import Materia from './Materia';
 import { buscarArtigo, dataCurta, foto, listarArtigos } from '@/lib/artigos';
 import { extrairSecoes } from '@/lib/markdown';
@@ -73,6 +74,8 @@ export default async function HomePage() {
       <div className="largura bloco-anuncio">
         <Anuncio posicao="home-topo" />
       </div>
+
+      <ChamadaVortex origem="capa" />
 
       {outras.length > 0 && (
         <section className="largura bloco">

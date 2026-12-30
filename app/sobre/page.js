@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CATEGORIAS } from '@/lib/artigos';
+import { CATEGORIAS, linkVortex } from '@/lib/artigos';
 
 export const metadata = {
   title: 'Sobre o Radar',
@@ -21,6 +21,11 @@ export default function SobrePage() {
           <li key={c}><Link href={`/artigos?categoria=${encodeURIComponent(c)}`}>{c}</Link></li>
         ))}
       </ul>
+      <h2>Quem faz</h2>
+      <p>
+        A Vortex Ads faz gestão de tráfego pago para comércio local.{' '}
+        <a href={linkVortex('sobre')} target="_blank" rel="noopener">Conheça a Vortex</a>.
+      </p>
       <h2>Fale com a gente</h2>
       <p>
         Escreva para <a href="mailto:Vortexads.info@gmail.com">Vortexads.info@gmail.com</a> ou chame no{' '}
