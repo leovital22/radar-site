@@ -1,173 +1,97 @@
-import { supabase } from '@/lib/supabaseClient';
+import Link from 'next/link';
 import Anuncio from './Anuncio';
+import Materia from './Materia';
+import { buscarArtigo, dataCurta, foto, listarArtigos } from '@/lib/artigos';
+import { extrairSecoes } from '@/lib/markdown';
 
 export const revalidate = 60; // re-busca artigos novos a cada 60s
 
-const tagClass = {
-  Mercado: 'tag-mercado',
-  Estratégia: 'tag-estrategia',
-  Casos: 'tag-casos',
-  Ferramentas: 'tag-ferramentas',
-};
-
-function formatDate(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).toUpperCase();
-}
-
 export default async function HomePage() {
-  const { data: artigos, error } = await supabase
-    .from('artigos')
-    .select('*')
-    .eq('status', 'Publicado')
-    .order('created_at', { ascending: false });
+  const { artigos, falhou } = await listarArtigos({ limite: 13 });
 
-  if (error) {
+  if (artigos.length === 0) {
     return (
-      <div className="empty-state">
-        Erro ao carregar os artigos do Supabase: {error.message}
+      <div className="largura aviso">
+        <h1>{falhou ? 'Não conseguimos carregar as matérias' : 'A primeira matéria está a caminho'}</h1>
+        <p>{falhou ? 'Tente de novo em alguns minutos.' : 'Volte em breve para ler o Radar.'}</p>
       </div>
     );
   }
 
-  if (!artigos || artigos.length === 0) {
-    return (
-      <div className="empty-state">
-        Ainda não há matérias publicadas no Radar.<br />
-        Assim que um artigo for aprovado no Supabase (status = &quot;Publicado&quot;), ele aparece aqui automaticamente.
-      </div>
-    );
-  }
+  const [manchete, ...outras] = artigos;
+  const img = foto(manchete.imagem_url, [640, 1000, 1600]);
 
-  const destaque = artigos[0];
-  const listaLateral = artigos.slice(1, 5);
-  const emAlta = artigos.slice(0, 3);
-  const destaqueGrande = artigos[1] || artigos[0];
-  const ultimas = artigos.slice(0, 8);
+  // Enquanto há poucas matérias, a home abre a manchete por dentro em vez de repeti-la.
+  let secoes = [];
+  if (outras.length < 3) {
+    const completo = await buscarArtigo(manchete.id);
+    secoes = extrairSecoes(completo?.conteudo).slice(0, 4);
+  }
 
   return (
     <>
-      <div className="ad-zone">
-        <div className="wrap">
-          <Anuncio posicao="home-topo" />
-        </div>
-      </div>
-
-      <div className="hero">
-        {destaque.imagem_url && (
-          <img className="hero-photo" src={destaque.imagem_url} alt={destaque.titulo} />
-        )}
-        <div className="hero-overlay"></div>
-        <div className="wrap hero-grid">
-          <div>
-            <div className="kicker">EDIÇÃO DESTA SEMANA</div>
-            <h1>{destaque.titulo}</h1>
-            {destaque.resumo && <p className="dek">{destaque.resumo}</p>}
-            <div className="byline">
-              <b>Radar</b> · {destaque.categoria} · {formatDate(destaque.created_at)}
+      <section className={`abertura${img ? '' : ' abertura-sem-foto'}`}>
+        <div className="largura abertura-grade">
+          <div className="abertura-texto">
+            <h1 className={manchete.titulo.length > 70 ? 'titulo-longo' : undefined}>
+              <Link href={`/artigo/${manchete.id}`}>{manchete.titulo}</Link>
+            </h1>
+            {manchete.resumo && <p className="abertura-resumo">{manchete.resumo}</p>}
+            <div className="abertura-acao">
+              <Link className="botao" href={`/artigo/${manchete.id}`}>Ler a matéria</Link>
+              <p className="meta">
+                <span className="editoria">{manchete.categoria}</span>
+                <time dateTime={manchete.created_at}>{dataCurta(manchete.created_at)}</time>
+              </p>
             </div>
           </div>
-          {listaLateral.length > 0 && (
-            <div className="signals">
-              <div className="signals-head">
-                <b>ÚLTIMAS NOTÍCIAS</b>
-                <span className="pulse-dot"></span>
-              </div>
-              {listaLateral.map((a) => (
-                <a className="signal-item" key={a.id} href={`/artigo/${a.id}`}>
-                  <div
-                    className="signal-thumb"
-                    style={a.imagem_url ? { backgroundImage: `url(${a.imagem_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
-                  ></div>
-                  <div>
-                    <p>{a.titulo}</p>
-                    <span>{(a.categoria || '').toUpperCase()} · {formatDate(a.created_at)}</span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {emAlta.length > 0 && (
-        <div className="trending">
-          <div className="wrap">
-            <div className="trending-label"><span className="pulse-dot"></span>EM ALTA</div>
-            <div className="trending-grid">
-              {emAlta.map((a) => (
-                <a className="trend-card" key={a.id} href={`/artigo/${a.id}`}>
-                  <div
-                    className="trend-thumb"
-                    style={a.imagem_url ? { backgroundImage: `url(${a.imagem_url})` } : undefined}
-                  ></div>
-                  <h4>{a.titulo}</h4>
-                </a>
-              ))}
-            </div>
+          <div className="escopo" aria-hidden="true">
+            {img && (
+              <img {...img} sizes="(max-width: 900px) 90vw, 620px" alt="" fetchPriority="high" />
+            )}
+            <span className="varredura" />
           </div>
         </div>
+      </section>
+
+      {secoes.length > 1 && (
+        <section className="largura bloco">
+          <h2 className="titulo-bloco">Nesta matéria</h2>
+          <ol className="por-dentro">
+            {secoes.map((s) => (
+              <li key={s.id}>
+                <Link href={`/artigo/${manchete.id}#${s.id}`}>
+                  <h3>{s.titulo}</h3>
+                  <p>{s.frase}</p>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
-      <div className="section">
-        <div className="wrap">
-          <div className="section-head">
-            <h2>Destaques da semana</h2>
-            <a href="/artigos">Ver todas →</a>
-          </div>
-          <div className="feature-row">
-            <a className="feature-big" href={`/artigo/${destaqueGrande.id}`}>
-              <div
-                className="feature-big-thumb"
-                style={destaqueGrande.imagem_url ? { backgroundImage: `url(${destaqueGrande.imagem_url})` } : undefined}
-              ></div>
-              <span className={`tag ${tagClass[destaqueGrande.categoria] || 'tag-mercado'}`}>
-                {(destaqueGrande.categoria || '').toUpperCase()}
-              </span>
-              <h3>{destaqueGrande.titulo}</h3>
-              {destaqueGrande.resumo && <p style={{ color: 'var(--gray)', fontSize: '14px' }}>{destaqueGrande.resumo}</p>}
-            </a>
-            <Anuncio posicao="home-lateral" />
-          </div>
-        </div>
+      <div className="largura bloco-anuncio">
+        <Anuncio posicao="home-topo" />
       </div>
 
-      <div className="section" style={{ borderBottom: 'none' }}>
-        <div className="wrap">
-          <div className="section-head">
-            <h2>Últimas no Radar</h2>
-            <a href="/artigos">Ver todas →</a>
+      {outras.length > 0 && (
+        <section className="largura bloco">
+          <div className="cabeca-bloco">
+            <h2 className="titulo-bloco">Últimas matérias</h2>
+            <Link className="ver-todas" href="/artigos">Ver todas</Link>
           </div>
-          <div className="grid-articles">
-            {ultimas.map((a) => (
-              <a className="article-card" key={a.id} href={`/artigo/${a.id}`}>
-                <div
-                  className="thumb"
-                  style={a.imagem_url ? { backgroundImage: `url(${a.imagem_url})` } : undefined}
-                ></div>
-                <span className={`tag ${tagClass[a.categoria] || 'tag-mercado'}`}>
-                  {(a.categoria || '').toUpperCase()}
-                </span>
-                <h3>{a.titulo}</h3>
-                {a.resumo && <p>{a.resumo}</p>}
-                <div className="card-meta">
-                  <span>{formatDate(a.created_at)}</span>
-                  {a.link_video && (
-                    <>
-                      <span>·</span>
-                      <span className="video-badge">
-                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                        Também no vídeo
-                      </span>
-                    </>
-                  )}
-                </div>
-              </a>
-            ))}
+          <div className="com-lateral">
+            <div className="lista">
+              {outras.map((a, i) => (
+                <Materia key={a.id} artigo={a} grande={i === 0} />
+              ))}
+            </div>
+            <div className="lateral">
+              <Anuncio posicao="home-lateral" />
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
+      )}
     </>
   );
 }

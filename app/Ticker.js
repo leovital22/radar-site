@@ -1,33 +1,29 @@
-import { supabase } from '@/lib/supabaseClient';
+import Link from 'next/link';
+import { listarArtigos } from '@/lib/artigos';
 
-// Faixa "NO RADAR": mostra as manchetes dos artigos publicados mais recentes.
+// Faixa "No radar": manchetes mais recentes. Só aparece com 3 matérias ou mais,
+// para não ficar repetindo a mesma manchete.
 export default async function Ticker() {
-  const { data } = await supabase
-    .from('artigos')
-    .select('id, titulo, categoria')
-    .eq('status', 'Publicado')
-    .order('created_at', { ascending: false })
-    .limit(6);
+  const { artigos } = await listarArtigos({ limite: 6 });
+  if (artigos.length < 3) return null;
 
-  const itens = data || [];
-  if (itens.length === 0) return null;
-
-  // Repete a lista para a faixa nunca ficar vazia na tela,
-  // e duplica no fim para a animação girar sem "pulo".
-  let base = [...itens];
-  while (base.length < 4) base = base.concat(itens);
-  const trilha = base.concat(base);
+  const grupo = (oculto) => (
+    <div className="faixa-grupo" aria-hidden={oculto || undefined}>
+      {artigos.map((a) => (
+        <Link key={a.id} href={`/artigo/${a.id}`} tabIndex={oculto ? -1 : undefined}>
+          <b>{a.categoria || 'Radar'}</b> {a.titulo}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
-    <div className="ticker-row">
-      <div className="ticker-tag">NO RADAR</div>
-      <div className="ticker-scroll">
-        <div className="ticker-track">
-          {trilha.map((a, i) => (
-            <a key={`${a.id}-${i}`} href={`/artigo/${a.id}`} aria-hidden={i >= base.length ? 'true' : undefined} tabIndex={i >= base.length ? -1 : undefined}>
-              <b>{(a.categoria || 'Radar').toUpperCase()}</b> {a.titulo}
-            </a>
-          ))}
+    <div className="faixa">
+      <span className="faixa-rotulo">No radar</span>
+      <div className="faixa-janela">
+        <div className="faixa-trilha">
+          {grupo(false)}
+          {grupo(true)}
         </div>
       </div>
     </div>
