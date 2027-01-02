@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Editar links | Vortex Ads</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="painel">
+<header class="topo"><div><img src="/img/logo.png" width="360" height="107" alt="Vortex"><nav><a href="/" target="_blank">Ver página</a><button id="sair" type="button" hidden>Sair</button></nav></div></header>
+<main>
+  <form id="entrar" class="caixa" hidden>
+    <h1>Entrar</h1>
+    <p class="sub">Use o mesmo e-mail e senha da sua plataforma Vortex.</p>
+    <p class="erro" role="alert"></p>
+    <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="username" required></label>
+    <label class="campo"><span>Senha</span><input name="senha" type="password" autocomplete="current-password" required></label>
+    <button class="botao">Entrar</button>
+  </form>
+  <div id="painel" hidden>
+    <h1>Seus links</h1>
+    <p class="sub">O que você salvar aqui aparece na hora na sua página. O primeiro da lista fica em destaque.</p>
+    <ul class="itens" id="itens"></ul>
+    <section class="caixa" id="caixa">
+      <h2 id="titulo-form">Acrescentar link</h2>
+      <div class="sugestoes" id="sugestoes"></div>
+      <form id="form">
+        <p class="erro" role="alert"></p>
+        <label class="campo"><span>Nome do link</span><input name="titulo" maxlength="60" required></label>
+        <label class="campo"><span>Endereço</span><input name="url" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="https://" required></label>
+        <label class="campo"><span>Descrição <em>(opcional)</em></span><input name="descricao" maxlength="90"></label>
+        <div class="acoes"><button class="botao" id="salvar">Acrescentar</button><button class="claro" type="button" id="cancelar" hidden>Cancelar</button></div>
+      </form>
+    </section>
+  </div>
+  <p id="estado" role="status"></p>
+</main>
+<script src="/comum.js"></script>
+<script src="/editar.js"></script>
+</body>
+</html>
